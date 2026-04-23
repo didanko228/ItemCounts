@@ -2,6 +2,8 @@ package blazingtwist.itemcounts;
 
 import blazingtwist.itemcounts.config.AutoConfigKeybind;
 import blazingtwist.itemcounts.config.ItemCountsConfig;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.ConfigHolder;
 import me.shedaniel.autoconfig.gui.registry.GuiRegistry;
@@ -9,9 +11,7 @@ import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.client.util.Window;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 import java.lang.reflect.Field;
@@ -48,22 +48,22 @@ public class ItemCounts implements ClientModInitializer {
 
 			return Collections.singletonList(entry
 					.startKeyCodeField(
-							Text.translatable(i13n),
-							key > 0 ? fromLegacyKey(key) : InputUtil.UNKNOWN_KEY
+							Component.translatable(i13n),
+							key > 0 ? fromLegacyKey(key) : InputConstants.UNKNOWN
 					)
 					.setDefaultValue(
-							keyDef > 0 ? fromLegacyKey(keyDef) : InputUtil.UNKNOWN_KEY
+							keyDef > 0 ? fromLegacyKey(keyDef) : InputConstants.UNKNOWN
 					)
-					.setKeySaveConsumer(saveKey -> setUnsafe(field, config, saveKey.getCode()))
+					.setKeySaveConsumer(saveKey -> setUnsafe(field, config, saveKey.getValue()))
 					.build()
 			);
 		}, AutoConfigKeybind.class);
 	}
 
-	private static InputUtil.Key fromLegacyKey(int keyCode) {
+	private static InputConstants.Key fromLegacyKey(int keyCode) {
 		return keyCode == GLFW.GLFW_KEY_UNKNOWN
-				? InputUtil.Type.SCANCODE.createFromCode(-1)
-				: InputUtil.Type.KEYSYM.createFromCode(keyCode);
+				? InputConstants.Type.SCANCODE.getOrCreate(-1)
+				: InputConstants.Type.KEYSYM.getOrCreate(keyCode);
 	}
 
 	private static <T> T getUnsafe(Field field, Object obj, T fallback) {
