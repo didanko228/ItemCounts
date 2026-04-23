@@ -10,6 +10,9 @@ import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.util.Window;
+import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 import java.lang.reflect.Field;
 import java.util.Collections;
@@ -44,12 +47,23 @@ public class ItemCounts implements ClientModInitializer {
 			int keyDef = getUnsafe(field, defaults, -1);
 
 			return Collections.singletonList(entry
-					.startKeyCodeField(net.minecraft.text.Text.translatable(i13n), key > 0 ? InputUtil.fromKeyCode(key, -1) : InputUtil.UNKNOWN_KEY)
-					.setDefaultValue(keyDef > 0 ? InputUtil.fromKeyCode(keyDef, -1) : InputUtil.UNKNOWN_KEY)
+					.startKeyCodeField(
+							Text.translatable(i13n),
+							key > 0 ? fromLegacyKey(key) : InputUtil.UNKNOWN_KEY
+					)
+					.setDefaultValue(
+							keyDef > 0 ? fromLegacyKey(keyDef) : InputUtil.UNKNOWN_KEY
+					)
 					.setKeySaveConsumer(saveKey -> setUnsafe(field, config, saveKey.getCode()))
 					.build()
 			);
 		}, AutoConfigKeybind.class);
+	}
+
+	private static InputUtil.Key fromLegacyKey(int keyCode) {
+		return keyCode == GLFW.GLFW_KEY_UNKNOWN
+				? InputUtil.Type.SCANCODE.createFromCode(-1)
+				: InputUtil.Type.KEYSYM.createFromCode(keyCode);
 	}
 
 	private static <T> T getUnsafe(Field field, Object obj, T fallback) {
@@ -74,13 +88,13 @@ public class ItemCounts implements ClientModInitializer {
 
 	private static void registerKeybindListener() {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			long windowHandle = client.getWindow().getHandle();
+			Window window = client.getWindow();
 			ItemCountsConfig config = configHolder.get();
-			config.hotbar_relativeToHotbarConfig.handleKeys(windowHandle);
-			config.mainHand_relativeToCrosshairConfig.handleKeys(windowHandle);
-			config.mainHand_relativeToHotbarConfig.handleKeys(windowHandle);
-			config.offHand_relativeToCrosshairConfig.handleKeys(windowHandle);
-			config.offHand_relativeToHotbarConfig.handleKeys(windowHandle);
+			config.hotbar_relativeToHotbarConfig.handleKeys(window);
+			config.mainHand_relativeToCrosshairConfig.handleKeys(window);
+			config.mainHand_relativeToHotbarConfig.handleKeys(window);
+			config.offHand_relativeToCrosshairConfig.handleKeys(window);
+			config.offHand_relativeToHotbarConfig.handleKeys(window);
 		});
 	}
 }

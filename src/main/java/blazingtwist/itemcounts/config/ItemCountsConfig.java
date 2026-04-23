@@ -5,6 +5,7 @@ import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.util.Window;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -131,16 +132,16 @@ public class ItemCountsConfig implements ConfigData {
 			return enabled ^ toggleKeyActive ^ wasHoldKeyDown;
 		}
 
-		public void handleKeys(long windowHandle) {
+		public void handleKeys(Window window) {
 			if (toggleKeyCode > 0) {
-				boolean toggleKeyDown = InputUtil.isKeyPressed(windowHandle, toggleKeyCode);
+				boolean toggleKeyDown = InputUtil.isKeyPressed(window, toggleKeyCode);
 				if (toggleKeyDown && !wasToggleKeyDown) {
 					toggleKeyActive = !toggleKeyActive;
 				}
 				wasToggleKeyDown = toggleKeyDown;
 			}
 			if (holdKeyCode > 0) {
-				wasHoldKeyDown = InputUtil.isKeyPressed(windowHandle, holdKeyCode);
+				wasHoldKeyDown = InputUtil.isKeyPressed(window, holdKeyCode);
 			}
 		}
 
