@@ -4,24 +4,24 @@ import blazingtwist.itemcounts.ItemCounts;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Environment(EnvType.CLIENT)
-@Mixin(GuiGraphics.class)
+@Mixin(GuiGraphicsExtractor.class)
 public abstract class DrawContextMixin {
 
 	@Redirect(
-			method = "renderItemCount(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
+			method = "itemCount(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)V"
+					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)V"
 			)
 	)
 	private void redirectDrawItemSlotText(
-			GuiGraphics instance, Font textRenderer, String text, int x, int y, int color, boolean shadow
+			GuiGraphicsExtractor instance, Font textRenderer, String text, int x, int y, int color, boolean shadow
 	) {
 		boolean isCalledFromHotbarRenderItem = ItemCounts.mixin_drawItemCalledFromRenderHotbarItem;
 		if (ItemCounts.mixin_drawItemCalledFromRenderHotbarItem) {
@@ -29,7 +29,7 @@ public abstract class DrawContextMixin {
 		}
 
 		if (!isCalledFromHotbarRenderItem || ItemCounts.getConfig().show_vanilla_count) {
-			instance.drawString(textRenderer, text, x, y, color, shadow);
+			instance.text(textRenderer, text, x, y, color, shadow);
 		}
 
 	}

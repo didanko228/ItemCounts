@@ -5,6 +5,7 @@ import blazingtwist.itemcounts.config.ItemCountsConfig;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import me.shedaniel.autoconfig.AutoConfig;
+import me.shedaniel.autoconfig.AutoConfigClient;
 import me.shedaniel.autoconfig.ConfigHolder;
 import me.shedaniel.autoconfig.gui.registry.GuiRegistry;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
@@ -40,7 +41,7 @@ public class ItemCounts implements ClientModInitializer {
 	}
 
 	private static void registerAutoconfigTypes() {
-		GuiRegistry configRegistry = AutoConfig.getGuiRegistry(ItemCountsConfig.class);
+		GuiRegistry configRegistry = AutoConfigClient.getGuiRegistry(ItemCountsConfig.class);
 		configRegistry.registerAnnotationProvider((i13n, field, config, defaults, guiProvider) -> {
 			ConfigEntryBuilder entry = ConfigEntryBuilder.create();
 			int key = getUnsafe(field, config, -1);

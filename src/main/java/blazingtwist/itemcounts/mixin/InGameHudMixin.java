@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
@@ -29,8 +29,8 @@ public abstract class InGameHudMixin {
 	private Minecraft minecraft;
 
 	@Unique
-	private void renderItemOverlay(GuiGraphics context, ItemCountsConfig.ItemRenderConfig config, boolean onHotbar,
-								   Player player, ItemStack stack, int x, int y, int seed) {
+	private void renderItemOverlay(GuiGraphicsExtractor context, ItemCountsConfig.ItemRenderConfig config, boolean onHotbar,
+	                               Player player, ItemStack stack, int x, int y, int seed) {
 		if (!config.isEnabled()) {
 			return;
 		}
@@ -60,7 +60,7 @@ public abstract class InGameHudMixin {
 	}
 
 	@Unique
-	private void renderItemText(GuiGraphics context, ItemCountsConfig.ItemRenderConfig config, boolean onHotbar,
+	private void renderItemText(GuiGraphicsExtractor context, ItemCountsConfig.ItemRenderConfig config, boolean onHotbar,
 								Player player, ItemStack stack, int x, int y) {
 		final String text;
 		final int color;
@@ -83,7 +83,7 @@ public abstract class InGameHudMixin {
 	}
 
 	@Unique
-	private void renderTextAt(GuiGraphics context, ItemCountsConfig.ItemRenderConfig config,
+	private void renderTextAt(GuiGraphicsExtractor context, ItemCountsConfig.ItemRenderConfig config,
 							  String text, int color, int x, int y, boolean isOnHotbar) {
 		float scaleFactor = config.offset.textScale;
 		Matrix3x2fStack matrices = context.pose();
@@ -94,7 +94,7 @@ public abstract class InGameHudMixin {
 		}
 		matrices.scale(scaleFactor, scaleFactor);
 
-		context.drawString(
+		context.text(
 				minecraft.font,
 				text,
 				(int) (config.offset.anchor.applyAnchorOffset(x / scaleFactor, text, minecraft.font)),
@@ -107,7 +107,7 @@ public abstract class InGameHudMixin {
 	}
 
 	@Unique
-	private void renderItemAt(GuiGraphics context, ItemStack item, int x, int y, float scaleFactor, boolean isOnHotbar, Player player, int seed) {
+	private void renderItemAt(GuiGraphicsExtractor context, ItemStack item, int x, int y, float scaleFactor, boolean isOnHotbar, Player player, int seed) {
 		Matrix3x2fStack contextMatrices = context.pose();
 		contextMatrices.pushMatrix();
 		contextMatrices.scale(scaleFactor, scaleFactor);
@@ -117,13 +117,13 @@ public abstract class InGameHudMixin {
 		}
 		int scaledX = ((int) (x / scaleFactor)) - 8; // -8 to offset the reapplied offset in 'drawItem'...
 		int scaledY = ((int) (y / scaleFactor)) - 8;
-		context.renderItem(player, item, scaledX, scaledY, seed);
+		context.item(player, item, scaledX, scaledY, seed);
 
 		contextMatrices.popMatrix();
 	}
 
-	@Inject(method = "renderSlot(Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", at = @At("TAIL"), order = 999)
-	public void onRenderHotbarItem(GuiGraphics context, int x, int y, DeltaTracker tickCounter, Player player, ItemStack stack, int seed, CallbackInfo info) {
+	@Inject(method = "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", at = @At("TAIL"), order = 999)
+	public void onRenderHotbarItem(GuiGraphicsExtractor context, int x, int y, DeltaTracker tickCounter, Player player, ItemStack stack, int seed, CallbackInfo info) {
 		if (stack.isEmpty()) {
 			return;
 		}
@@ -144,15 +144,15 @@ public abstract class InGameHudMixin {
 	}
 
 	@Inject(
-			method = "renderSlot(Lnet/minecraft/client/gui/GuiGraphics;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V",
+			method = "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V",
+					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V",
 					shift = At.Shift.BEFORE
 			)
 	)
 	private void onBefore_drawHotbarItem_call_drawItemInSlot(
-			GuiGraphics context, int x, int y, DeltaTracker tickCounter, Player player, ItemStack stack, int seed, CallbackInfo info
+			GuiGraphicsExtractor context, int x, int y, DeltaTracker tickCounter, Player player, ItemStack stack, int seed, CallbackInfo info
 	) {
 		ItemCounts.mixin_drawItemCalledFromRenderHotbarItem = true;
 	}
